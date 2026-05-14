@@ -1,0 +1,51 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "App user profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["passenger", "driver", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "createdAt", "updatedAt"]
+    },
+    "Bus": {
+      "title": "Bus",
+      "description": "Bus tracking data",
+      "type": "object",
+      "properties": {
+        "busId": { "type": "string" },
+        "plateNumber": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "inactive", "maintenance"] },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["busId", "plateNumber", "latitude", "longitude", "status", "lastUpdated"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Collection of user profiles"
+    },
+    "/buses/{busId}": {
+      "schema": "Bus",
+      "description": "Collection of real-time bus locations"
+    }
+  },
+  "realtime_database": {
+    "/routes/{routeId}": {
+      "properties": {
+        "crowdStatus": { "type": "string", "enum": ["EMPTY", "SEATED", "FULL"] },
+        "lastUpdated": { "type": "number", "description": "Epoch timestamp" }
+      },
+      "description": "Real-time crowd reporting data"
+    }
+  }
+}

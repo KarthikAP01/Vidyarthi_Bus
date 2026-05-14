@@ -1,0 +1,8 @@
+{
+  "name": "V-Bus",
+  "description": "Android application for bus tracking and management using Kotlin, XML layouts, and MVVM architecture.",
+  "requestFramePermissions": [
+    "internet"
+  ],
+  "majorCapabilities": []
+}

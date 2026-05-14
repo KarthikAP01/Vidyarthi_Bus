@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitives
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isVerifiedUser() { return isSignedIn() && request.auth.token.email_verified == true; }
+    
+    // Role Helpers
+    function isAdmin() { 
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'; 
+    }
+    function isDriver() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'driver';
+    }
+
+    // --- User Profiles ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      
+      allow create: if isVerifiedUser() 
+        && isValidId(userId) 
+        && userId == request.auth.uid
+        && isValidUser(incoming())
+        && incoming().role == 'passenger' // Default role for self-registration
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Standard Update: Name change
+          (incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt'])) ||
+          // Admin override for roles
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'updatedAt']))
+        );
+    }
+
+    function isValidUser(user) {
+      return user.uid is string && user.uid.size() <= 128
+        && user.name is string && user.name.size() > 0 && user.name.size() <= 100
+        && user.email is string && user.email.size() <= 256
+        && user.role in ['passenger', 'driver', 'admin']
+        && user.keys().hasAll(['uid', 'name', 'email', 'role', 'createdAt', 'updatedAt'])
+        && user.keys().size() == 6;
+    }
+
+    // --- Bus Tracking ---
+    match /buses/{busId} {
+      allow read: if isSignedIn();
+      
+      allow create: if isAdmin()
+        && isValidId(busId)
+        || isDriver() // Drivers can create their session if needed, or maybe just admin
+        && isValidBus(incoming())
+        && incoming().lastUpdated == request.time;
+
+      allow update: if (isAdmin() || isDriver())
+        && isValidBus(incoming())
+        && (
+          // Driver update: Location and status
+          (isDriver() && incoming().diff(existing()).affectedKeys().hasOnly(['latitude', 'longitude', 'status', 'lastUpdated'])) ||
+          // Admin update: everything
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['plateNumber', 'status', 'lastUpdated']))
+        );
+        
+      allow delete: if isAdmin();
+    }
+
+    function isValidBus(bus) {
+      return bus.busId is string && bus.busId.size() <= 128
+        && bus.plateNumber is string && bus.plateNumber.size() <= 20
+        && bus.latitude is number && bus.latitude >= -90 && bus.latitude <= 90
+        && bus.longitude is number && bus.longitude >= -180 && bus.longitude <= 180
+        && bus.status in ['active', 'inactive', 'maintenance']
+        && bus.keys().hasAll(['busId', 'plateNumber', 'latitude', 'longitude', 'status', 'lastUpdated'])
+        && bus.keys().size() == 6;
+    }
+  }
+}

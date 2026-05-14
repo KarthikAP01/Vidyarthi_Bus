@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "123642739774",
+    "firebase_url": "https://v-bus-abf50-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "v-bus-abf50",
+    "storage_bucket": "v-bus-abf50.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:123642739774:android:5685f7ebceec27dedee56f",
+        "android_client_info": {
+          "package_name": "com.vbus.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyATlRNhljtHzDJ11S-5tYgOx0Ddj9liyuk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

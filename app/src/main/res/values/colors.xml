@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Backgrounds -->
+    <color name="bg_main">#0A0A0C</color>
+    <color name="bg_surface">#16161D</color>
+    <color name="bg_surface_light">#1C1C24</color>
+    
+    <!-- Accents -->
+    <color name="blue_primary">#2563EB</color>
+    <color name="blue_light">#60A5FA</color>
+    <color name="divider">#1AFFFFFF</color>
+    
+    <!-- Status Colors -->
+    <color name="status_empty">#10B981</color>
+    <color name="status_seated">#F59E0B</color>
+    <color name="status_full">#EF4444</color>
+    
+    <!-- Text -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#A1A1AA</color>
+    <color name="text_muted">#71717A</color>
+    
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
